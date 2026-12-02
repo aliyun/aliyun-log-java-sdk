@@ -659,18 +659,37 @@ public class Client implements LogService {
 	public GetHistogramsResponse GetHistograms(GetHistogramsRequest request)
 			throws LogException {
 		CodingUtils.assertParameterNotNull(request, "request");
-		Map<String, String> urlParameter = request.GetAllParams();
 		String project = request.GetProject();
 		Map<String, String> headParameter = GetCommonHeadPara(project);
+		byte[] requestBody = encodeToUtf8(request.getRequestBody());
+		headParameter.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(requestBody.length));
+		headParameter.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
 		CodingUtils.validateLogstore(request.GetLogStore());
-		String resourceUri = "/logstores/" + request.GetLogStore() + "/index";
-		ResponseMessage response = SendData(project, HttpMethod.GET,
-				resourceUri, urlParameter, headParameter);
+		String resourceUri = "/logstores/" + request.GetLogStore() + "/histograms";
+		ResponseMessage response = SendData(project, HttpMethod.POST,
+				resourceUri, Collections.<String, String>emptyMap(), headParameter, requestBody);
 		Map<String, String> resHeaders = response.getHeaders();
 		String requestId = GetRequestId(resHeaders);
-		JSONArray object = ParseResponseMessageToArray(response, requestId);
-		GetHistogramsResponse histogramResponse = new GetHistogramsResponse(resHeaders);
-		histogramResponse.fromJSON(object);
+		JSONObject body = parseResponseBody(response, requestId);
+		JSONObject meta = body == null ? null : body.getJSONObject("meta");
+		if (meta == null || meta.getString(Consts.CONST_RESULT_PROCESS) == null
+				|| !(body.get("histograms") instanceof JSONArray)) {
+			throw new LogException(ErrorCodes.BAD_RESPONSE, "Missing histogram response data", requestId);
+		}
+		// POST returns query metadata in the body. Preserve the headers exposed by the SDK.
+		Map<String, String> headers = new HashMap<String, String>(resHeaders);
+		headers.put(Consts.CONST_X_SLS_PROCESS, meta.getString(Consts.CONST_RESULT_PROCESS));
+		if (meta.containsKey(Consts.CONST_RESULT_COUNT)) {
+			headers.put(Consts.CONST_X_SLS_COUNT, meta.getString(Consts.CONST_RESULT_COUNT));
+		}
+		if (meta.containsKey("scanBytes")) {
+			headers.put(Consts.CONST_X_SLS_SCANBYTES, meta.getString("scanBytes"));
+		}
+		if (meta.containsKey("mode")) {
+			headers.put("x-log-querymode", meta.getString("mode"));
+		}
+		GetHistogramsResponse histogramResponse = new GetHistogramsResponse(headers);
+		histogramResponse.fromJSON(body.getJSONArray("histograms"));
 		return histogramResponse;
 	}
 

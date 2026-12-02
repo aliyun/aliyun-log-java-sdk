@@ -3,6 +3,7 @@
  */
 package com.aliyun.openservices.log.request;
 
+import com.alibaba.fastjson.JSONObject;
 import com.aliyun.openservices.log.common.Consts;
 
 /**
@@ -246,4 +247,21 @@ public class GetHistogramsRequest extends Request {
 		}
 	}
 
+	public String getRequestBody() {
+		JSONObject body = new JSONObject();
+		body.putAll(GetAllParams());
+		body.remove(Consts.CONST_TYPE);
+		for (String key : new String[]{Consts.CONST_FROM, Consts.CONST_TO, "shard", "interval",
+				Consts.CONST_FROM_NS_PART, Consts.CONST_TO_NS_PART}) {
+			if (body.containsKey(key)) {
+				body.put(key, body.getInteger(key));
+			}
+		}
+		for (String key : new String[]{Consts.CONST_ACCURATE, Consts.CONST_REVERSE}) {
+			if (body.containsKey(key)) {
+				body.put(key, body.getBoolean(key));
+			}
+		}
+		return body.toJSONString();
+	}
 }
