@@ -4,6 +4,12 @@
 package com.aliyun.openservices.log.request;
 
 import com.aliyun.openservices.log.common.Consts;
+import com.aliyun.openservices.log.internal.json.JSONObject;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The Request used to get histograms of a query from sls server
@@ -244,6 +250,42 @@ public class GetHistogramsRequest extends Request {
 		} else {
 			return Boolean.parseBoolean(reverse);
 		}
+	}
+
+	public String getRequestBody() {
+		Set<String> intKeys = new HashSet<String>(Arrays.asList(
+				Consts.CONST_FROM, Consts.CONST_TO, "shard", "interval",
+				Consts.CONST_FROM_NS_PART, Consts.CONST_TO_NS_PART));
+		Set<String> boolKeys = new HashSet<String>(Arrays.asList(
+				Consts.CONST_ACCURATE, Consts.CONST_REVERSE));
+		JSONObject body = new JSONObject();
+		for (Map.Entry<String, String> entry : GetAllParams().entrySet()) {
+			String key = entry.getKey();
+			String val = entry.getValue();
+			if (Consts.CONST_TYPE.equals(key) || val == null) {
+				continue;
+			}
+			if (intKeys.contains(key)) {
+				String trimmed = val.trim();
+				if (!trimmed.isEmpty()) {
+					body.put(key, Integer.valueOf(trimmed));
+				}
+			} else if (boolKeys.contains(key)) {
+				String trimmed = val.trim();
+				if (!trimmed.isEmpty()) {
+					if ("1".equals(trimmed)) {
+						body.put(key, Boolean.TRUE);
+					} else if ("0".equals(trimmed)) {
+						body.put(key, Boolean.FALSE);
+					} else {
+						body.put(key, Boolean.valueOf(trimmed));
+					}
+				}
+			} else {
+				body.put(key, val);
+			}
+		}
+		return body.toString();
 	}
 
 }

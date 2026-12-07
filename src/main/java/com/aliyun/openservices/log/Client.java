@@ -658,21 +658,59 @@ public class Client implements LogService {
 		return GetHistograms(request);
 	}
 
+	private static String readMetaValueAsString(JSONObject meta, String key) {
+		if (meta == null || !meta.containsKey(key) || meta.isNull(key)) {
+			return null;
+		}
+		if (meta.isString(key)) {
+			return meta.getString(key);
+		}
+		if (meta.isNumber(key)) {
+			return String.valueOf(meta.getLongValue(key));
+		}
+		if (meta.isBoolean(key)) {
+			return String.valueOf(meta.getBooleanValue(key));
+		}
+		return null;
+	}
+
 	public GetHistogramsResponse GetHistograms(GetHistogramsRequest request)
 			throws LogException {
 		CodingUtils.assertParameterNotNull(request, "request");
-		Map<String, String> urlParameter = request.GetAllParams();
 		String project = request.GetProject();
 		Map<String, String> headParameter = GetCommonHeadPara(project);
+		byte[] requestBody = encodeToUtf8(request.getRequestBody());
+		headParameter.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(requestBody.length));
+		headParameter.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
 		CodingUtils.validateLogstore(request.GetLogStore());
-		String resourceUri = "/logstores/" + request.GetLogStore() + "/index";
-		ResponseMessage response = SendData(project, HttpMethod.GET,
-				resourceUri, urlParameter, headParameter);
+		String resourceUri = "/logstores/" + request.GetLogStore() + "/histograms";
+		ResponseMessage response = SendData(project, HttpMethod.POST,
+				resourceUri, Collections.<String, String>emptyMap(), headParameter, requestBody);
 		Map<String, String> resHeaders = response.getHeaders();
 		String requestId = GetRequestId(resHeaders);
-		JSONArray object = ParseResponseMessageToArray(response, requestId);
-		GetHistogramsResponse histogramResponse = new GetHistogramsResponse(resHeaders);
-		histogramResponse.fromJsonArray(object);
+		JSONObject body = parseResponseBody(response, requestId);
+		JSONObject meta = (body == null || !body.isObject("meta")) ? null : body.getJSONObject("meta");
+		if (meta == null || !meta.isString(Consts.CONST_RESULT_PROCESS)
+				|| !body.isArray("histograms")) {
+			throw new LogException(ErrorCodes.BAD_RESPONSE, "Missing histogram response data", requestId);
+		}
+		// POST returns query metadata in the body. Preserve the headers exposed by the SDK.
+		Map<String, String> headers = new HashMap<String, String>(resHeaders);
+		headers.put(Consts.CONST_X_SLS_PROCESS, meta.getString(Consts.CONST_RESULT_PROCESS));
+		String countStr = readMetaValueAsString(meta, Consts.CONST_RESULT_COUNT);
+		if (countStr != null) {
+			headers.put(Consts.CONST_X_SLS_COUNT, countStr);
+		}
+		String scanBytesStr = readMetaValueAsString(meta, "scanBytes");
+		if (scanBytesStr != null) {
+			headers.put(Consts.CONST_X_SLS_SCANBYTES, scanBytesStr);
+		}
+		String modeStr = readMetaValueAsString(meta, "mode");
+		if (modeStr != null) {
+			headers.put("x-log-querymode", modeStr);
+		}
+		GetHistogramsResponse histogramResponse = new GetHistogramsResponse(headers);
+		histogramResponse.fromJsonArray(body.getJSONArray("histograms"));
 		return histogramResponse;
 	}
 
