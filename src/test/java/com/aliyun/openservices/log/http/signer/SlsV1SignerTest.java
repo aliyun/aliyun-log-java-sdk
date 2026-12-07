@@ -19,10 +19,19 @@
 
 package com.aliyun.openservices.log.http.signer;
 
+import com.aliyun.openservices.log.common.Consts;
+import com.aliyun.openservices.log.common.auth.DefaultCredentials;
+import com.aliyun.openservices.log.common.auth.StaticCredentialsProvider;
+import com.aliyun.openservices.log.http.client.HttpMethod;
+import org.apache.commons.codec.binary.Base64;
 import org.junit.Test;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 import static org.junit.Assert.assertEquals;
 
@@ -88,6 +97,56 @@ public class SlsV1SignerTest {
         params.put("reverse", "true");
         String urlParam = "from=1300&query=sls query string&reverse=true&to=1400&topic=topic_1&type=log";
         assertEquals(urlParam, SlsV1Signer.urlParametersToString(params));
+    }
+
+    private static String hmacSha256Base64(String secret, String data) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        return new String(Base64.encodeBase64(mac.doFinal(data.getBytes(StandardCharsets.UTF_8))), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void testSignGetWithSha256() throws Exception {
+        SlsV1Signer signer = new SlsV1Signer(new StaticCredentialsProvider(
+                new DefaultCredentials("test-ak", "test-sk")));
+        Map<String, String> headers = new HashMap<String, String>();
+        headers.put(Consts.CONST_X_SLS_APIVERSION, Consts.DEFAULT_API_VESION);
+        headers.put(Consts.CONST_X_SLS_BODYRAWSIZE, "0");
+        Map<String, String> params = new HashMap<String, String>();
+
+        signer.sign(HttpMethod.GET, headers, "/logstores", params, null);
+
+        assertEquals("hmac-sha256", headers.get(Consts.CONST_X_SLS_SIGNATUREMETHOD));
+        assertEquals("0", headers.get(Consts.CONST_CONTENT_LENGTH));
+        String date = headers.get(Consts.CONST_DATE);
+        String signStr = "GET\n\n\n" + date
+                + "\nx-log-apiversion:0.6.0\nx-log-bodyrawsize:0\nx-log-signaturemethod:hmac-sha256\n/logstores";
+        assertEquals("LOG test-ak:" + hmacSha256Base64("test-sk", signStr), headers.get(Consts.CONST_AUTHORIZATION));
+    }
+
+    @Test
+    public void testSignPostWithBodyParamsAndStsTokenSha256() throws Exception {
+        SlsV1Signer signer = new SlsV1Signer(new StaticCredentialsProvider(
+                new DefaultCredentials("test-ak", "test-sk", "test-sts-token")));
+        byte[] body = "{\"key\":\"value\"}".getBytes(StandardCharsets.UTF_8);
+        Map<String, String> headers = new HashMap<String, String>();
+        headers.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
+        headers.put(Consts.CONST_X_SLS_APIVERSION, Consts.DEFAULT_API_VESION);
+        headers.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(body.length));
+        Map<String, String> params = new TreeMap<String, String>();
+        params.put("type", "log");
+        params.put("offset", "0");
+
+        signer.sign(HttpMethod.POST, headers, "/logstores/demo/logs", params, body);
+
+        assertEquals("hmac-sha256", headers.get(Consts.CONST_X_SLS_SIGNATUREMETHOD));
+        assertEquals("test-sts-token", headers.get(Consts.CONST_X_ACS_SECURITY_TOKEN));
+        String date = headers.get(Consts.CONST_DATE);
+        String md5 = headers.get(Consts.CONST_CONTENT_MD5);
+        String signStr = "POST\n" + md5 + "\napplication/json\n" + date
+                + "\nx-acs-security-token:test-sts-token\nx-log-apiversion:0.6.0\nx-log-bodyrawsize:" + body.length
+                + "\nx-log-signaturemethod:hmac-sha256\n/logstores/demo/logs?offset=0&type=log";
+        assertEquals("LOG test-ak:" + hmacSha256Base64("test-sk", signStr), headers.get(Consts.CONST_AUTHORIZATION));
     }
 
 }

@@ -275,6 +275,8 @@ public class Consts {
     public static final String UTF_8_ENCODING = "UTF-8";
     public static final String HMAC_SHA1 = "hmac-sha1";
     public static final String HMAC_SHA1_JAVA = "HmacSHA1";
+    public static final String HMAC_SHA256 = "hmac-sha256";
+    public static final String HMAC_SHA256_JAVA = "HmacSHA256";
 
     public static final String CONST_LOCAL_IP = "127.0.0.1";
     public static int CONST_MAX_PUT_SIZE = 50 * 1024 * 1024;
