@@ -62,7 +62,7 @@ public class SlsV1Signer extends SlsSignerBase implements SlsSigner {
         }
         String dateGMT = DateUtil.formatRfc822Date(new Date());
         headers.put(Consts.CONST_DATE, dateGMT);
-        headers.put(Consts.CONST_X_SLS_SIGNATUREMETHOD, Consts.HMAC_SHA1);
+        headers.put(Consts.CONST_X_SLS_SIGNATUREMETHOD, Consts.HMAC_SHA256);
         StringBuilder builder = new StringBuilder();
         builder.append(httpMethod.toString()).append("\n");
         builder.append(contendMD5).append("\n");
@@ -111,8 +111,8 @@ public class SlsV1Signer extends SlsSignerBase implements SlsSigner {
         try {
             byte[] keyBytes = accessKey.getBytes(Consts.UTF_8_ENCODING);
             byte[] dataBytes = data.getBytes(Consts.UTF_8_ENCODING);
-            Mac mac = Mac.getInstance(Consts.HMAC_SHA1_JAVA);
-            mac.init(new SecretKeySpec(keyBytes, Consts.HMAC_SHA1_JAVA));
+            Mac mac = Mac.getInstance(Consts.HMAC_SHA256_JAVA);
+            mac.init(new SecretKeySpec(keyBytes, Consts.HMAC_SHA256_JAVA));
             return new String(Base64.encodeBase64(mac.doFinal(dataBytes)));
         } catch (UnsupportedEncodingException e) { // actually these exceptions
             // should never have happened
@@ -120,7 +120,7 @@ public class SlsV1Signer extends SlsSignerBase implements SlsSigner {
                     + Consts.UTF_8_ENCODING, e);
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("Not supported signature method "
-                    + Consts.HMAC_SHA1, e);
+                    + Consts.HMAC_SHA256, e);
         } catch (InvalidKeyException e) {
             throw new RuntimeException("Failed to calculate the signature", e);
         }
