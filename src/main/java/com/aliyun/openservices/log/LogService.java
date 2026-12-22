@@ -4022,4 +4022,98 @@ public interface LogService {
 	 * @throws LogException if any error occurs
 	 */
 	ListDeleteLogStoreLogsTasksResponse listDeleteLogStoreLogsTasks(ListDeleteLogStoreLogsTasksRequest request) throws LogException;
+
+	/**
+	 * Create a Logtail pipeline configuration in a project.
+	 *
+	 * @param project project name
+	 * @param config  Logtail pipeline configuration
+	 * @return an instance of {@link CreateLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	CreateLogtailPipelineConfigResponse createLogtailPipelineConfig(String project, LogtailPipelineConfig config) throws LogException;
+
+	/**
+	 * Create a Logtail pipeline configuration in a project.
+	 *
+	 * @param request an instance of {@link CreateLogtailPipelineConfigRequest}
+	 * @return an instance of {@link CreateLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	CreateLogtailPipelineConfigResponse createLogtailPipelineConfig(CreateLogtailPipelineConfigRequest request) throws LogException;
+
+	/**
+	 * Update an existing Logtail pipeline configuration in a project.
+	 *
+	 * @param project project name
+	 * @param config  Logtail pipeline configuration
+	 * @return an instance of {@link UpdateLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	UpdateLogtailPipelineConfigResponse updateLogtailPipelineConfig(String project, LogtailPipelineConfig config) throws LogException;
+
+	/**
+	 * Update an existing Logtail pipeline configuration in a project.
+	 *
+	 * @param request an instance of {@link UpdateLogtailPipelineConfigRequest}
+	 * @return an instance of {@link UpdateLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	UpdateLogtailPipelineConfigResponse updateLogtailPipelineConfig(UpdateLogtailPipelineConfigRequest request) throws LogException;
+
+	/**
+	 * Get a Logtail pipeline configuration by name.
+	 *
+	 * @param project    project name
+	 * @param configName Logtail pipeline configuration name
+	 * @return an instance of {@link GetLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	GetLogtailPipelineConfigResponse getLogtailPipelineConfig(String project, String configName) throws LogException;
+
+	/**
+	 * Get a Logtail pipeline configuration by name.
+	 *
+	 * @param request an instance of {@link GetLogtailPipelineConfigRequest}
+	 * @return an instance of {@link GetLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	GetLogtailPipelineConfigResponse getLogtailPipelineConfig(GetLogtailPipelineConfigRequest request) throws LogException;
+
+	/**
+	 * Delete a Logtail pipeline configuration by name.
+	 *
+	 * @param project    project name
+	 * @param configName Logtail pipeline configuration name
+	 * @return an instance of {@link DeleteLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	DeleteLogtailPipelineConfigResponse deleteLogtailPipelineConfig(String project, String configName) throws LogException;
+
+	/**
+	 * Delete a Logtail pipeline configuration by name.
+	 *
+	 * @param request an instance of {@link DeleteLogtailPipelineConfigRequest}
+	 * @return an instance of {@link DeleteLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	DeleteLogtailPipelineConfigResponse deleteLogtailPipelineConfig(DeleteLogtailPipelineConfigRequest request) throws LogException;
+
+	/**
+	 * List Logtail pipeline configurations in a project.
+	 *
+	 * @param project project name
+	 * @return an instance of {@link ListLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	ListLogtailPipelineConfigResponse listLogtailPipelineConfig(String project) throws LogException;
+
+	/**
+	 * List Logtail pipeline configurations in a project.
+	 *
+	 * @param request an instance of {@link ListLogtailPipelineConfigRequest}
+	 * @return an instance of {@link ListLogtailPipelineConfigResponse}
+	 * @throws LogException if any error occurs
+	 */
+	ListLogtailPipelineConfigResponse listLogtailPipelineConfig(ListLogtailPipelineConfigRequest request) throws LogException;
 }

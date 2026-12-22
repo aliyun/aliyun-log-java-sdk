@@ -3,10 +3,12 @@
  */
 package com.aliyun.openservices.log;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.aliyun.openservices.log.common.*;
 import com.aliyun.openservices.log.common.Consts.CompressType;
 import com.aliyun.openservices.log.common.Consts.CursorMode;
@@ -7253,5 +7255,115 @@ public class Client implements LogService {
 		} catch (java.io.UnsupportedEncodingException e) {
 			throw new LogException(ErrorCodes.INVALID_PARAMETER, "Failed to encode object name: " + e.getMessage(), "");
 		}
+	}
+
+	@Override
+	public CreateLogtailPipelineConfigResponse createLogtailPipelineConfig(String project,
+			LogtailPipelineConfig config) throws LogException {
+		return createLogtailPipelineConfig(new CreateLogtailPipelineConfigRequest(project, config));
+	}
+
+	@Override
+	public CreateLogtailPipelineConfigResponse createLogtailPipelineConfig(
+			CreateLogtailPipelineConfigRequest request) throws LogException {
+		CodingUtils.assertParameterNotNull(request, "request");
+		String project = request.GetProject();
+		CodingUtils.assertStringNotNullOrEmpty(project, "project");
+		LogtailPipelineConfig config = request.getConfig();
+		CodingUtils.assertParameterNotNull(config, "config");
+		CodingUtils.validateConfig(config.getConfigName());
+		byte[] body = encodeToUtf8(JSON.toJSONString(config, SerializerFeature.DisableCircularReferenceDetect));
+		Map<String, String> headParameter = GetCommonHeadPara(project);
+		headParameter.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
+		headParameter.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(body.length));
+		ResponseMessage response = SendData(project, HttpMethod.POST,
+				Consts.CONST_LOGTAIL_PIPELINE_CONFIG_URI, request.GetAllParams(), headParameter, body);
+		return new CreateLogtailPipelineConfigResponse(response.getHeaders());
+	}
+
+	@Override
+	public UpdateLogtailPipelineConfigResponse updateLogtailPipelineConfig(String project,
+			LogtailPipelineConfig config) throws LogException {
+		return updateLogtailPipelineConfig(new UpdateLogtailPipelineConfigRequest(project, config));
+	}
+
+	@Override
+	public UpdateLogtailPipelineConfigResponse updateLogtailPipelineConfig(
+			UpdateLogtailPipelineConfigRequest request) throws LogException {
+		CodingUtils.assertParameterNotNull(request, "request");
+		String project = request.GetProject();
+		CodingUtils.assertStringNotNullOrEmpty(project, "project");
+		LogtailPipelineConfig config = request.getConfig();
+		CodingUtils.assertParameterNotNull(config, "config");
+		String configName = config.getConfigName();
+		CodingUtils.validateConfig(configName);
+		byte[] body = encodeToUtf8(JSON.toJSONString(config, SerializerFeature.DisableCircularReferenceDetect));
+		Map<String, String> headParameter = GetCommonHeadPara(project);
+		headParameter.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
+		headParameter.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(body.length));
+		String resourceUri = Consts.CONST_LOGTAIL_PIPELINE_CONFIG_URI + "/" + configName;
+		ResponseMessage response = SendData(project, HttpMethod.PUT,
+				resourceUri, request.GetAllParams(), headParameter, body);
+		return new UpdateLogtailPipelineConfigResponse(response.getHeaders());
+	}
+
+	@Override
+	public GetLogtailPipelineConfigResponse getLogtailPipelineConfig(String project, String configName)
+			throws LogException {
+		return getLogtailPipelineConfig(new GetLogtailPipelineConfigRequest(project, configName));
+	}
+
+	@Override
+	public GetLogtailPipelineConfigResponse getLogtailPipelineConfig(
+			GetLogtailPipelineConfigRequest request) throws LogException {
+		CodingUtils.assertParameterNotNull(request, "request");
+		String project = request.GetProject();
+		CodingUtils.assertStringNotNullOrEmpty(project, "project");
+		String configName = request.getConfigName();
+		CodingUtils.validateConfig(configName);
+		Map<String, String> headParameter = GetCommonHeadPara(project);
+		String resourceUri = Consts.CONST_LOGTAIL_PIPELINE_CONFIG_URI + "/" + configName;
+		ResponseMessage response = SendData(project, HttpMethod.GET,
+				resourceUri, request.GetAllParams(), headParameter);
+		return GetLogtailPipelineConfigResponse.deserializeFrom(response);
+	}
+
+	@Override
+	public DeleteLogtailPipelineConfigResponse deleteLogtailPipelineConfig(String project, String configName)
+			throws LogException {
+		return deleteLogtailPipelineConfig(new DeleteLogtailPipelineConfigRequest(project, configName));
+	}
+
+	@Override
+	public DeleteLogtailPipelineConfigResponse deleteLogtailPipelineConfig(
+			DeleteLogtailPipelineConfigRequest request) throws LogException {
+		CodingUtils.assertParameterNotNull(request, "request");
+		String project = request.GetProject();
+		CodingUtils.assertStringNotNullOrEmpty(project, "project");
+		String configName = request.getConfigName();
+		CodingUtils.validateConfig(configName);
+		Map<String, String> headParameter = GetCommonHeadPara(project);
+		String resourceUri = Consts.CONST_LOGTAIL_PIPELINE_CONFIG_URI + "/" + configName;
+		ResponseMessage response = SendData(project, HttpMethod.DELETE,
+				resourceUri, request.GetAllParams(), headParameter);
+		return new DeleteLogtailPipelineConfigResponse(response.getHeaders());
+	}
+
+	@Override
+	public ListLogtailPipelineConfigResponse listLogtailPipelineConfig(String project) throws LogException {
+		return listLogtailPipelineConfig(new ListLogtailPipelineConfigRequest(project));
+	}
+
+	@Override
+	public ListLogtailPipelineConfigResponse listLogtailPipelineConfig(
+			ListLogtailPipelineConfigRequest request) throws LogException {
+		CodingUtils.assertParameterNotNull(request, "request");
+		String project = request.GetProject();
+		CodingUtils.assertStringNotNullOrEmpty(project, "project");
+		Map<String, String> headParameter = GetCommonHeadPara(project);
+		Map<String, String> urlParameter = request.GetAllParams();
+		ResponseMessage response = SendData(project, HttpMethod.GET,
+				Consts.CONST_LOGTAIL_PIPELINE_CONFIG_URI, urlParameter, headParameter);
+		return ListLogtailPipelineConfigResponse.deserializeFrom(response);
 	}
 }

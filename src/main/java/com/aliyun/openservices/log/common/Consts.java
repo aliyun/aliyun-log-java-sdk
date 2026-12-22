@@ -171,6 +171,7 @@ public class Consts {
     public static final String CONST_FORWARD_LINES = "forward_lines";
 
     // logtail config related
+    public static final String CONST_LOGTAIL_PIPELINE_CONFIG_URI = "/pipelineconfigs";
     public static final String CONST_CONFIG_INPUTTYPE_FILE = "file";
     public static final String CONST_CONFIG_INPUTTYPE_STREAMLOG = "streamlog";
     public static final String CONST_CONFIG_INPUTTYPE_PLUGIN = "plugin";
