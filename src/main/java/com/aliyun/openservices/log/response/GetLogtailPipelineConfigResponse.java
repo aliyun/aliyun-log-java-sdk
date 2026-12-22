@@ -1,7 +1,7 @@
 package com.aliyun.openservices.log.response;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONException;
-import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
 import com.aliyun.openservices.log.common.LogtailPipelineConfig;
 import com.aliyun.openservices.log.exception.LogException;
@@ -40,16 +40,13 @@ public class GetLogtailPipelineConfigResponse extends Response {
                     "The response is not valid logtail pipeline config json string : empty body", requestId);
         }
         try {
-            JSONObject object = JSONObject.parseObject(body, Feature.DisableSpecialKeyDetect);
-            if (object == null) {
+            LogtailPipelineConfig config = JSON.parseObject(
+                    body, LogtailPipelineConfig.class, Feature.DisableSpecialKeyDetect);
+            if (config == null) {
                 throw new LogException(ErrorCodes.BAD_RESPONSE,
                         "The response is not valid logtail pipeline config json string : " + body, requestId);
             }
-            LogtailPipelineConfig config = new LogtailPipelineConfig();
-            config.fromJsonObject(object);
             return new GetLogtailPipelineConfigResponse(response.getHeaders(), config);
-        } catch (LogException e) {
-            throw new LogException(ErrorCodes.BAD_RESPONSE, e.GetErrorMessage(), e.getCause(), requestId);
         } catch (JSONException | ClassCastException e) {
             throw new LogException(ErrorCodes.BAD_RESPONSE,
                     "The response is not valid json string : " + body, e, requestId);

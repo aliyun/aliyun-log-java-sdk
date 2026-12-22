@@ -55,16 +55,9 @@ public class ListLogtailPipelineConfigResponse extends Response {
             int total = object.getIntValue("total");
             int count = object.getIntValue("count");
             List<String> configs = new ArrayList<String>();
-            if (object.containsKey("configs") && object.get("configs") != null) {
-                Object rawConfigs = object.get("configs");
-                if (!(rawConfigs instanceof JSONArray)) {
-                    throw new LogException(ErrorCodes.BAD_RESPONSE,
-                            "The response is not valid logtail pipeline config json array string : "
-                                    + Utils.safeToString(rawConfigs), requestId);
-                }
-                JSONArray array = (JSONArray) rawConfigs;
-                for (int i = 0; i < array.size(); i++) {
-                    Object item = array.get(i);
+            JSONArray array = object.getJSONArray("configs");
+            if (array != null) {
+                for (Object item : array) {
                     if (!(item instanceof String)) {
                         throw new LogException(ErrorCodes.BAD_RESPONSE,
                                 "Each element in 'configs' must be a JSON string : " + Utils.safeToString(item),

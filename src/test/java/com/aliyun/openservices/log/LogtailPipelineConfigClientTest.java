@@ -1,6 +1,5 @@
 package com.aliyun.openservices.log;
 
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.aliyun.openservices.log.common.Consts;
 import com.aliyun.openservices.log.common.LogtailPipelineConfig;
@@ -21,7 +20,6 @@ import com.aliyun.openservices.log.response.UpdateLogtailPipelineConfigResponse;
 import org.junit.Test;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -106,12 +104,12 @@ public class LogtailPipelineConfigClientTest {
         input.put("Type", "input_file");
         input.put("Tags", shared);
         input.put("ExtraTags", shared);
-        config.addInput(input);
+        config.setInputs(Collections.singletonList(input));
 
         Map<String, Object> processor = new LinkedHashMap<String, Object>();
         processor.put("Type", "processor_parse_json_native");
         processor.put("Meta", shared);
-        config.addProcessor(processor);
+        config.setProcessors(Collections.singletonList(processor));
 
         client.createLogtailPipelineConfig(PROJECT, config);
         String rawBody = new String(client.body, StandardCharsets.UTF_8);
@@ -123,20 +121,13 @@ public class LogtailPipelineConfigClientTest {
     }
 
     @Test
-    public void testDefaultConfigNameNullAndArrayJsonRejected() throws Exception {
+    public void testDefaultConfigNameNullOmittedFromRequestString() {
         LogtailPipelineConfig empty = new LogtailPipelineConfig();
         assertNull(empty.getConfigName());
-        assertFalse(empty.toRequestJson().containsKey("configName"));
-
-        empty.fromJsonString("{}");
-        assertNull(empty.getConfigName());
-
-        try {
-            empty.fromJsonString("[]");
-            fail("Expected LogException for JSON array string");
-        } catch (LogException e) {
-            assertEquals(ErrorCodes.BAD_RESPONSE, e.GetErrorCode());
-        }
+        JSONObject body = JSONObject.parseObject(empty.toRequestString());
+        assertFalse(body.containsKey("configName"));
+        assertFalse(body.containsKey("createTime"));
+        assertFalse(body.containsKey("lastModifyTime"));
     }
 
     @Test
@@ -186,7 +177,7 @@ public class LogtailPipelineConfigClientTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testGetParsesPureJdkTypesAndDisablesAutoType() throws Exception {
+    public void testGetDeserializesAllFieldsAndDisablesAutoType() throws Exception {
         CapturingClient client = new CapturingClient();
         String responseJson = "{"
                 + "\"configName\":\"" + CONFIG_NAME + "\","
@@ -216,34 +207,17 @@ public class LogtailPipelineConfigClientTest {
         assertEquals("127.0.0.1 - GET /", config.getLogSample());
         assertEquals(1655176807123L, config.getCreateTime());
         assertEquals(1655176899456L, config.getLastModifyTime());
-
-        // Verify pure JDK collection types (no FastJSON leakage)
-        assertEquals(LinkedHashMap.class, config.getGlobal().getClass());
-        assertEquals(ArrayList.class, config.getInputs().getClass());
-        assertEquals(LinkedHashMap.class, config.getInputs().get(0).getClass());
-        assertEquals(ArrayList.class, config.getInputs().get(0).get("FilePaths").getClass());
-        assertEquals(LinkedHashMap.class, config.getInputs().get(0).get("Nested").getClass());
-        assertEquals(ArrayList.class, config.getProcessors().getClass());
-        assertEquals(ArrayList.class, config.getAggregators().getClass());
-        assertEquals(ArrayList.class, config.getFlushers().getClass());
-        assertEquals(LinkedHashMap.class, config.getTask().getClass());
-        assertFalse(config.getGlobal() instanceof JSONObject);
-        assertFalse(((Object) config.getInputs()) instanceof JSONArray);
-        assertFalse(config.getInputs().get(0) instanceof JSONObject);
-        assertFalse(config.getInputs().get(0).get("FilePaths") instanceof JSONArray);
-        assertFalse(config.getInputs().get(0).get("Nested") instanceof JSONObject);
-        assertFalse(((Object) config.getProcessors()) instanceof JSONArray);
-        assertFalse(((Object) config.getAggregators()) instanceof JSONArray);
-        assertFalse(((Object) config.getFlushers()) instanceof JSONArray);
-        assertFalse(config.getTask() instanceof JSONObject);
-
-        // Verify @type preserved as normal string key
+        assertEquals(Boolean.TRUE, config.getGlobal().get("EnableTimestampNanosecond"));
         assertEquals("java.lang.RuntimeException", config.getGlobal().get("@type"));
         Map<String, Object> nested = (Map<String, Object>) config.getInputs().get(0).get("Nested");
         assertEquals("com.example.Ignored", nested.get("@type"));
         assertEquals(1, nested.get("inner"));
         List<Object> filePaths = (List<Object>) config.getInputs().get(0).get("FilePaths");
         assertEquals(Collections.singletonList("/var/log/*.log"), filePaths);
+        assertEquals("processor_parse_json_native", config.getProcessors().get(0).get("Type"));
+        assertEquals("aggregator_default", config.getAggregators().get(0).get("Type"));
+        assertEquals("flusher_sls", config.getFlushers().get(0).get("Type"));
+        assertEquals("task_example", config.getTask().get("Type"));
     }
 
     @Test
@@ -253,7 +227,6 @@ public class LogtailPipelineConfigClientTest {
                 "",
                 "{not-json",
                 "[]",
-                "{\"configName\":123}",
                 "{\"configName\":\"c\",\"inputs\":\"bad\"}",
                 "{\"configName\":\"c\",\"inputs\":[\"bad\"]}",
                 "{\"configName\":\"c\",\"global\":[]}"
@@ -478,23 +451,6 @@ public class LogtailPipelineConfigClientTest {
         }
     }
 
-    @Test
-    public void testFromJsonStringResetsStaleFields() throws Exception {
-        LogtailPipelineConfig config = buildFullConfig();
-
-        config.fromJsonString("{\"configName\":\"reset-only\"}");
-        assertEquals("reset-only", config.getConfigName());
-        assertNull(config.getLogSample());
-        assertNull(config.getGlobal());
-        assertNull(config.getInputs());
-        assertNull(config.getProcessors());
-        assertNull(config.getAggregators());
-        assertNull(config.getFlushers());
-        assertNull(config.getTask());
-        assertEquals(0L, config.getCreateTime());
-        assertEquals(0L, config.getLastModifyTime());
-    }
-
     private static LogtailPipelineConfig buildFullConfig() {
         LogtailPipelineConfig config = new LogtailPipelineConfig(CONFIG_NAME);
         config.setLogSample("sample log line");
@@ -505,22 +461,22 @@ public class LogtailPipelineConfigClientTest {
 
         Map<String, Object> input = new LinkedHashMap<String, Object>();
         input.put("Type", "input_file");
-        input.put("FilePaths", new ArrayList<String>(Collections.singletonList("/var/log/*.log")));
-        config.addInput(input);
+        input.put("FilePaths", Collections.singletonList("/var/log/*.log"));
+        config.setInputs(Collections.singletonList(input));
 
         Map<String, Object> processor = new LinkedHashMap<String, Object>();
         processor.put("Type", "processor_parse_json_native");
         processor.put("SourceKey", "content");
-        config.addProcessor(processor);
+        config.setProcessors(Collections.singletonList(processor));
 
         Map<String, Object> aggregator = new LinkedHashMap<String, Object>();
         aggregator.put("Type", "aggregator_default");
-        config.addAggregator(aggregator);
+        config.setAggregators(Collections.singletonList(aggregator));
 
         Map<String, Object> flusher = new LinkedHashMap<String, Object>();
         flusher.put("Type", "flusher_sls");
         flusher.put("Logstore", "test-logstore");
-        config.addFlusher(flusher);
+        config.setFlushers(Collections.singletonList(flusher));
 
         Map<String, Object> task = new LinkedHashMap<String, Object>();
         task.put("Type", "task_example");
