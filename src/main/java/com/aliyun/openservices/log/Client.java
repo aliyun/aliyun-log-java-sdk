@@ -3,10 +3,12 @@
  */
 package com.aliyun.openservices.log;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.aliyun.openservices.log.common.*;
 import com.aliyun.openservices.log.common.Consts.CompressType;
 import com.aliyun.openservices.log.common.Consts.CursorMode;
@@ -7270,7 +7272,7 @@ public class Client implements LogService {
 		LogtailPipelineConfig config = request.getConfig();
 		CodingUtils.assertParameterNotNull(config, "config");
 		CodingUtils.validateConfig(config.getConfigName());
-		byte[] body = encodeToUtf8(config.toRequestString());
+		byte[] body = encodeToUtf8(JSON.toJSONString(config, SerializerFeature.DisableCircularReferenceDetect));
 		Map<String, String> headParameter = GetCommonHeadPara(project);
 		headParameter.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
 		headParameter.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(body.length));
@@ -7295,7 +7297,7 @@ public class Client implements LogService {
 		CodingUtils.assertParameterNotNull(config, "config");
 		String configName = config.getConfigName();
 		CodingUtils.validateConfig(configName);
-		byte[] body = encodeToUtf8(config.toRequestString());
+		byte[] body = encodeToUtf8(JSON.toJSONString(config, SerializerFeature.DisableCircularReferenceDetect));
 		Map<String, String> headParameter = GetCommonHeadPara(project);
 		headParameter.put(Consts.CONST_CONTENT_TYPE, Consts.CONST_SLS_JSON);
 		headParameter.put(Consts.CONST_X_SLS_BODYRAWSIZE, String.valueOf(body.length));

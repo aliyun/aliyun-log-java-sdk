@@ -121,13 +121,16 @@ public class LogtailPipelineConfigClientTest {
     }
 
     @Test
-    public void testDefaultConfigNameNullOmittedFromRequestString() {
-        LogtailPipelineConfig empty = new LogtailPipelineConfig();
+    public void testDefaultConfigNameIsNull() throws Exception {
+        final CapturingClient client = new CapturingClient();
+        final LogtailPipelineConfig empty = new LogtailPipelineConfig();
         assertNull(empty.getConfigName());
-        JSONObject body = JSONObject.parseObject(empty.toRequestString());
-        assertFalse(body.containsKey("configName"));
-        assertFalse(body.containsKey("createTime"));
-        assertFalse(body.containsKey("lastModifyTime"));
+        assertInvalidParameter(new CheckedRunnable() {
+            @Override
+            public void run() throws Exception {
+                client.createLogtailPipelineConfig(PROJECT, empty);
+            }
+        });
     }
 
     @Test

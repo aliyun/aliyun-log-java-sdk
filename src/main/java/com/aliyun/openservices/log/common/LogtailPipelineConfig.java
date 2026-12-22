@@ -1,8 +1,6 @@
 package com.aliyun.openservices.log.common;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.annotation.JSONField;
-import com.alibaba.fastjson.serializer.SerializerFeature;
 
 import java.io.Serializable;
 import java.util.List;
@@ -115,14 +113,5 @@ public class LogtailPipelineConfig implements Serializable {
 
     public void setLastModifyTime(long lastModifyTime) {
         this.lastModifyTime = lastModifyTime;
-    }
-
-    /**
-     * Serialize the request payload to a JSON string without circular reference markers.
-     *
-     * @return JSON string for create/update requests
-     */
-    public String toRequestString() {
-        return JSON.toJSONString(this, SerializerFeature.DisableCircularReferenceDetect);
     }
 }
