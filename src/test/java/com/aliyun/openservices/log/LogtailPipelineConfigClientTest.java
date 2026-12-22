@@ -123,22 +123,13 @@ public class LogtailPipelineConfigClientTest {
     }
 
     @Test
-    public void testDefaultConfigNameNullAndRejectsNullMapKeyAndArrayJson() throws Exception {
+    public void testDefaultConfigNameNullAndArrayJsonRejected() throws Exception {
         LogtailPipelineConfig empty = new LogtailPipelineConfig();
         assertNull(empty.getConfigName());
         assertFalse(empty.toRequestJson().containsKey("configName"));
 
         empty.fromJsonString("{}");
         assertNull(empty.getConfigName());
-
-        Map<String, Object> mapWithNullKey = new HashMap<String, Object>();
-        mapWithNullKey.put(null, "value");
-        try {
-            empty.setGlobal(mapWithNullKey);
-            fail("Expected IllegalArgumentException for null map key");
-        } catch (IllegalArgumentException e) {
-            assertTrue(e.getMessage().contains("map key"));
-        }
 
         try {
             empty.fromJsonString("[]");
@@ -488,48 +479,20 @@ public class LogtailPipelineConfigClientTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    public void testDefensiveCopiesIsolateMutations() throws Exception {
-        LogtailPipelineConfig original = buildFullConfig();
-        CreateLogtailPipelineConfigRequest createReq = new CreateLogtailPipelineConfigRequest(PROJECT, original);
-        UpdateLogtailPipelineConfigRequest updateReq = new UpdateLogtailPipelineConfigRequest(PROJECT, original);
-        GetLogtailPipelineConfigResponse getResp = new GetLogtailPipelineConfigResponse(
-                new HashMap<String, String>(), original);
+    public void testFromJsonStringResetsStaleFields() throws Exception {
+        LogtailPipelineConfig config = buildFullConfig();
 
-        original.setLogSample("mutated");
-        original.getGlobal().put("TopicType", "mutated");
-        List<Object> filePaths = (List<Object>) original.getInputs().get(0).get("FilePaths");
-        filePaths.add("/mutated.log");
-        original.getInputs().get(0).put("Type", "mutated");
-
-        assertEquals("sample log line", createReq.getConfig().getLogSample());
-        assertEquals("filepath", createReq.getConfig().getGlobal().get("TopicType"));
-        assertEquals("input_file", createReq.getConfig().getInputs().get(0).get("Type"));
-        assertEquals(Collections.singletonList("/var/log/*.log"),
-                createReq.getConfig().getInputs().get(0).get("FilePaths"));
-
-        assertEquals("sample log line", updateReq.getConfig().getLogSample());
-        assertEquals("filepath", updateReq.getConfig().getGlobal().get("TopicType"));
-        assertEquals(Collections.singletonList("/var/log/*.log"),
-                updateReq.getConfig().getInputs().get(0).get("FilePaths"));
-
-        assertEquals("sample log line", getResp.getConfig().getLogSample());
-        assertEquals("filepath", getResp.getConfig().getGlobal().get("TopicType"));
-        assertEquals(Collections.singletonList("/var/log/*.log"),
-                getResp.getConfig().getInputs().get(0).get("FilePaths"));
-
-        // Reusing fromJsonString resets stale fields
-        original.fromJsonString("{\"configName\":\"reset-only\"}");
-        assertEquals("reset-only", original.getConfigName());
-        assertNull(original.getLogSample());
-        assertNull(original.getGlobal());
-        assertNull(original.getInputs());
-        assertNull(original.getProcessors());
-        assertNull(original.getAggregators());
-        assertNull(original.getFlushers());
-        assertNull(original.getTask());
-        assertEquals(0L, original.getCreateTime());
-        assertEquals(0L, original.getLastModifyTime());
+        config.fromJsonString("{\"configName\":\"reset-only\"}");
+        assertEquals("reset-only", config.getConfigName());
+        assertNull(config.getLogSample());
+        assertNull(config.getGlobal());
+        assertNull(config.getInputs());
+        assertNull(config.getProcessors());
+        assertNull(config.getAggregators());
+        assertNull(config.getFlushers());
+        assertNull(config.getTask());
+        assertEquals(0L, config.getCreateTime());
+        assertEquals(0L, config.getLastModifyTime());
     }
 
     private static LogtailPipelineConfig buildFullConfig() {

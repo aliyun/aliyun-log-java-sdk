@@ -1,6 +1,7 @@
 package com.aliyun.openservices.log.common;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
@@ -12,10 +13,8 @@ import com.aliyun.openservices.log.util.Args;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The Logtail pipeline configuration model.
@@ -42,20 +41,6 @@ public class LogtailPipelineConfig implements Serializable {
         this.configName = configName;
     }
 
-    public LogtailPipelineConfig(LogtailPipelineConfig other) {
-        Args.notNull(other, "config");
-        this.configName = other.configName;
-        this.logSample = other.logSample;
-        setGlobal(other.global);
-        setInputs(other.inputs);
-        setProcessors(other.processors);
-        setAggregators(other.aggregators);
-        setFlushers(other.flushers);
-        setTask(other.task);
-        this.createTime = other.createTime;
-        this.lastModifyTime = other.lastModifyTime;
-    }
-
     public String getConfigName() {
         return configName;
     }
@@ -77,7 +62,7 @@ public class LogtailPipelineConfig implements Serializable {
     }
 
     public void setGlobal(Map<String, Object> global) {
-        this.global = global == null ? null : deepCopyMap(global);
+        this.global = global;
     }
 
     public List<Map<String, Object>> getInputs() {
@@ -85,7 +70,7 @@ public class LogtailPipelineConfig implements Serializable {
     }
 
     public void setInputs(List<Map<String, Object>> inputs) {
-        this.inputs = copyMapList(inputs, "inputs");
+        this.inputs = inputs;
     }
 
     public void addInput(Map<String, Object> input) {
@@ -93,7 +78,7 @@ public class LogtailPipelineConfig implements Serializable {
         if (this.inputs == null) {
             this.inputs = new ArrayList<Map<String, Object>>();
         }
-        this.inputs.add(deepCopyMap(input));
+        this.inputs.add(input);
     }
 
     public List<Map<String, Object>> getProcessors() {
@@ -101,7 +86,7 @@ public class LogtailPipelineConfig implements Serializable {
     }
 
     public void setProcessors(List<Map<String, Object>> processors) {
-        this.processors = copyMapList(processors, "processors");
+        this.processors = processors;
     }
 
     public void addProcessor(Map<String, Object> processor) {
@@ -109,7 +94,7 @@ public class LogtailPipelineConfig implements Serializable {
         if (this.processors == null) {
             this.processors = new ArrayList<Map<String, Object>>();
         }
-        this.processors.add(deepCopyMap(processor));
+        this.processors.add(processor);
     }
 
     public List<Map<String, Object>> getAggregators() {
@@ -117,7 +102,7 @@ public class LogtailPipelineConfig implements Serializable {
     }
 
     public void setAggregators(List<Map<String, Object>> aggregators) {
-        this.aggregators = copyMapList(aggregators, "aggregators");
+        this.aggregators = aggregators;
     }
 
     public void addAggregator(Map<String, Object> aggregator) {
@@ -125,7 +110,7 @@ public class LogtailPipelineConfig implements Serializable {
         if (this.aggregators == null) {
             this.aggregators = new ArrayList<Map<String, Object>>();
         }
-        this.aggregators.add(deepCopyMap(aggregator));
+        this.aggregators.add(aggregator);
     }
 
     public List<Map<String, Object>> getFlushers() {
@@ -133,7 +118,7 @@ public class LogtailPipelineConfig implements Serializable {
     }
 
     public void setFlushers(List<Map<String, Object>> flushers) {
-        this.flushers = copyMapList(flushers, "flushers");
+        this.flushers = flushers;
     }
 
     public void addFlusher(Map<String, Object> flusher) {
@@ -141,7 +126,7 @@ public class LogtailPipelineConfig implements Serializable {
         if (this.flushers == null) {
             this.flushers = new ArrayList<Map<String, Object>>();
         }
-        this.flushers.add(deepCopyMap(flusher));
+        this.flushers.add(flusher);
     }
 
     public Map<String, Object> getTask() {
@@ -149,7 +134,7 @@ public class LogtailPipelineConfig implements Serializable {
     }
 
     public void setTask(Map<String, Object> task) {
-        this.task = task == null ? null : deepCopyMap(task);
+        this.task = task;
     }
 
     public long getCreateTime() {
@@ -182,22 +167,22 @@ public class LogtailPipelineConfig implements Serializable {
             json.put("logSample", logSample);
         }
         if (global != null) {
-            json.put("global", deepCopyMap(global));
+            json.put("global", global);
         }
         if (inputs != null) {
-            json.put("inputs", copyMapList(inputs, "inputs"));
+            json.put("inputs", inputs);
         }
         if (processors != null) {
-            json.put("processors", copyMapList(processors, "processors"));
+            json.put("processors", processors);
         }
         if (aggregators != null) {
-            json.put("aggregators", copyMapList(aggregators, "aggregators"));
+            json.put("aggregators", aggregators);
         }
         if (flushers != null) {
-            json.put("flushers", copyMapList(flushers, "flushers"));
+            json.put("flushers", flushers);
         }
         if (task != null) {
-            json.put("task", deepCopyMap(task));
+            json.put("task", task);
         }
         return json;
     }
@@ -295,10 +280,10 @@ public class LogtailPipelineConfig implements Serializable {
             return null;
         }
         Object raw = dict.get(key);
-        if (!(raw instanceof Map)) {
+        if (!(raw instanceof JSONObject)) {
             throw new LogException(ErrorCodes.BAD_RESPONSE, "Field '" + key + "' must be a JSON object", "");
         }
-        return deepCopyMap((Map<?, ?>) raw);
+        return toJavaMap((JSONObject) raw);
     }
 
     private static List<Map<String, Object>> readJsonMapList(JSONObject dict, String key) throws LogException {
@@ -306,63 +291,42 @@ public class LogtailPipelineConfig implements Serializable {
             return null;
         }
         Object raw = dict.get(key);
-        if (!(raw instanceof List)) {
+        if (!(raw instanceof JSONArray)) {
             throw new LogException(ErrorCodes.BAD_RESPONSE, "Field '" + key + "' must be a JSON array", "");
         }
-        List<?> list = (List<?>) raw;
-        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>(list.size());
-        for (Object item : list) {
-            if (!(item instanceof Map)) {
+        JSONArray array = (JSONArray) raw;
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>(array.size());
+        for (Object item : array) {
+            if (!(item instanceof JSONObject)) {
                 throw new LogException(ErrorCodes.BAD_RESPONSE, "Each element in '" + key + "' must be a JSON object", "");
             }
-            result.add(deepCopyMap((Map<?, ?>) item));
+            result.add(toJavaMap((JSONObject) item));
         }
         return result;
     }
 
-    private static List<Map<String, Object>> copyMapList(List<Map<String, Object>> source, String fieldName) {
-        if (source == null) {
-            return null;
+    private static Map<String, Object> toJavaMap(JSONObject source) {
+        Map<String, Object> map = new LinkedHashMap<String, Object>(source.size());
+        for (Map.Entry<String, Object> entry : source.entrySet()) {
+            map.put(entry.getKey(), toJavaValue(entry.getValue()));
         }
-        List<Map<String, Object>> copy = new ArrayList<Map<String, Object>>(source.size());
-        for (Map<String, Object> item : source) {
-            Args.notNull(item, fieldName + " element");
-            copy.add(deepCopyMap(item));
-        }
-        return copy;
+        return map;
     }
 
-    private static Map<String, Object> deepCopyMap(Map<?, ?> source) {
-        Map<String, Object> copy = new LinkedHashMap<String, Object>(source.size());
-        for (Map.Entry<?, ?> entry : source.entrySet()) {
-            Args.notNull(entry.getKey(), "map key");
-            copy.put(String.valueOf(entry.getKey()), deepCopyValue(entry.getValue()));
+    private static List<Object> toJavaList(JSONArray source) {
+        List<Object> list = new ArrayList<Object>(source.size());
+        for (Object item : source) {
+            list.add(toJavaValue(item));
         }
-        return copy;
+        return list;
     }
 
-    private static Object deepCopyValue(Object value) {
-        if (value == null) {
-            return null;
+    private static Object toJavaValue(Object value) {
+        if (value instanceof JSONObject) {
+            return toJavaMap((JSONObject) value);
         }
-        if (value instanceof Map) {
-            return deepCopyMap((Map<?, ?>) value);
-        }
-        if (value instanceof List) {
-            List<?> sourceList = (List<?>) value;
-            List<Object> copyList = new ArrayList<Object>(sourceList.size());
-            for (Object item : sourceList) {
-                copyList.add(deepCopyValue(item));
-            }
-            return copyList;
-        }
-        if (value instanceof Set) {
-            Set<?> sourceSet = (Set<?>) value;
-            Set<Object> copySet = new LinkedHashSet<Object>(sourceSet.size());
-            for (Object item : sourceSet) {
-                copySet.add(deepCopyValue(item));
-            }
-            return copySet;
+        if (value instanceof JSONArray) {
+            return toJavaList((JSONArray) value);
         }
         return value;
     }

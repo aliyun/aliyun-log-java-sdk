@@ -32,11 +32,11 @@ public class CreateLogtailPipelineConfigRequest extends Request {
     }
 
     /**
-     * Set the Logtail pipeline configuration using a defensive copy when non-null.
+     * Set the Logtail pipeline configuration.
      *
      * @param config Logtail pipeline configuration
      */
     public void setConfig(LogtailPipelineConfig config) {
-        this.config = config == null ? null : new LogtailPipelineConfig(config);
+        this.config = config;
     }
 }
