@@ -23,10 +23,20 @@ public class ProjectQuota implements Serializable {
     private int report;
 
     private int scheduledSQL;
+    private int storeView;
+    private int storeViewStore;
+    private int materializedView;
+    private int sessionStore;
+    private int apiKey;
+    private int ingestProcessor;
+    private int consumeProcessor;
+    private int downloadJob;
 
     private long readQpsPerMin;
     private long writeQpsPerMin;
     private long writeSizePerMin;
+    private long metaWritePerMin;
+    private long metaReadPerMin;
 
     public int getLogstore() {
         return logstore;
@@ -140,6 +150,70 @@ public class ProjectQuota implements Serializable {
         this.scheduledSQL = scheduledSQL;
     }
 
+    public int getStoreView() {
+        return storeView;
+    }
+
+    public void setStoreView(int storeView) {
+        this.storeView = storeView;
+    }
+
+    public int getStoreViewStore() {
+        return storeViewStore;
+    }
+
+    public void setStoreViewStore(int storeViewStore) {
+        this.storeViewStore = storeViewStore;
+    }
+
+    public int getMaterializedView() {
+        return materializedView;
+    }
+
+    public void setMaterializedView(int materializedView) {
+        this.materializedView = materializedView;
+    }
+
+    public int getSessionStore() {
+        return sessionStore;
+    }
+
+    public void setSessionStore(int sessionStore) {
+        this.sessionStore = sessionStore;
+    }
+
+    public int getApiKey() {
+        return apiKey;
+    }
+
+    public void setApiKey(int apiKey) {
+        this.apiKey = apiKey;
+    }
+
+    public int getIngestProcessor() {
+        return ingestProcessor;
+    }
+
+    public void setIngestProcessor(int ingestProcessor) {
+        this.ingestProcessor = ingestProcessor;
+    }
+
+    public int getConsumeProcessor() {
+        return consumeProcessor;
+    }
+
+    public void setConsumeProcessor(int consumeProcessor) {
+        this.consumeProcessor = consumeProcessor;
+    }
+
+    public int getDownloadJob() {
+        return downloadJob;
+    }
+
+    public void setDownloadJob(int downloadJob) {
+        this.downloadJob = downloadJob;
+    }
+
     public long getReadQpsPerMin() {
         return readQpsPerMin;
     }
@@ -164,6 +238,22 @@ public class ProjectQuota implements Serializable {
         this.writeSizePerMin = writeSizePerMin;
     }
 
+    public long getMetaWritePerMin() {
+        return metaWritePerMin;
+    }
+
+    public void setMetaWritePerMin(long metaWritePerMin) {
+        this.metaWritePerMin = metaWritePerMin;
+    }
+
+    public long getMetaReadPerMin() {
+        return metaReadPerMin;
+    }
+
+    public void setMetaReadPerMin(long metaReadPerMin) {
+        this.metaReadPerMin = metaReadPerMin;
+    }
+
     public static ProjectQuota parseFromJSON(JSONObject jsonObject) {
         if (jsonObject == null) {
             return null;
@@ -182,6 +272,7 @@ public class ProjectQuota implements Serializable {
         machineGroup = jsonObject.getIntValue("machineGroup");
         dashboard = jsonObject.getIntValue("dashboard");
         chart = jsonObject.getIntValue("chart");
+        domain = jsonObject.getIntValue("domain");
         savedsearch = jsonObject.getIntValue("savedsearch");
         ETL = jsonObject.getIntValue("ETL");
         export = jsonObject.getIntValue("export");
@@ -189,9 +280,19 @@ public class ProjectQuota implements Serializable {
         alert = jsonObject.getIntValue("alert");
         report = jsonObject.getIntValue("report");
         scheduledSQL = jsonObject.getIntValue("scheduledSQL");
+        storeView = jsonObject.getIntValue("storeView");
+        storeViewStore = jsonObject.getIntValue("storeViewStore");
+        materializedView = jsonObject.getIntValue("materializedView");
+        sessionStore = jsonObject.getIntValue("sessionStore");
+        apiKey = jsonObject.getIntValue("apiKey");
+        ingestProcessor = jsonObject.getIntValue("ingestProcessor");
+        consumeProcessor = jsonObject.getIntValue("consumeProcessor");
+        downloadJob = jsonObject.getIntValue("downloadJob");
         writeSizePerMin = jsonObject.getLongValue("writeSizePerMin");
         writeQpsPerMin = jsonObject.getLongValue("writeQpsPerMin");
         readQpsPerMin = jsonObject.getLongValue("readQpsPerMin");
+        metaWritePerMin = jsonObject.getLongValue("metaWritePerMin");
+        metaReadPerMin = jsonObject.getLongValue("metaReadPerMin");
     }
 
     @Override
@@ -211,9 +312,19 @@ public class ProjectQuota implements Serializable {
                 ", alert=" + alert +
                 ", report=" + report +
                 ", scheduledSQL=" + scheduledSQL +
+                ", storeView=" + storeView +
+                ", storeViewStore=" + storeViewStore +
+                ", materializedView=" + materializedView +
+                ", sessionStore=" + sessionStore +
+                ", apiKey=" + apiKey +
+                ", ingestProcessor=" + ingestProcessor +
+                ", consumeProcessor=" + consumeProcessor +
+                ", downloadJob=" + downloadJob +
                 ", readQpsPerMin=" + readQpsPerMin +
                 ", writeQpsPerMin=" + writeQpsPerMin +
                 ", writeSizePerMin=" + writeSizePerMin +
+                ", metaWritePerMin=" + metaWritePerMin +
+                ", metaReadPerMin=" + metaReadPerMin +
                 '}';
     }
 }
