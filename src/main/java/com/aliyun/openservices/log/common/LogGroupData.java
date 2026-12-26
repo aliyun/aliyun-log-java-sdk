@@ -77,6 +77,13 @@ public class LogGroupData implements Serializable {
 
     public void SetLogGroup(LogGroup mLogGroup) {
         this.mLogGroup = mLogGroup;
+        mFastLogGroup = null;
+        mLogs = null;
+        if (mLogGroup != null) {
+            rawBytes = null;
+            offset = 0;
+            length = 0;
+        }
     }
 
     public FastLogGroup GetFastLogGroup() {
@@ -85,7 +92,12 @@ public class LogGroupData implements Serializable {
 
     public FastLogGroup getFastLogGroup() {
         if (mFastLogGroup == null) {
-            mFastLogGroup = new FastLogGroup(this.rawBytes, this.offset, this.length);
+            if (rawBytes == null && mLogGroup != null) {
+                byte[] bytes = mLogGroup.toByteArray();
+                mFastLogGroup = new FastLogGroup(bytes, 0, bytes.length);
+            } else {
+                mFastLogGroup = new FastLogGroup(rawBytes, offset, length);
+            }
         }
         return mFastLogGroup;
     }
@@ -238,6 +250,6 @@ public class LogGroupData implements Serializable {
     }
 
     public int getRawSize() {
-        return length;
+        return rawBytes == null && mLogGroup != null ? mLogGroup.getSerializedSize() : length;
     }
 }
